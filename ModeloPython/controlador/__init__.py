@@ -6,6 +6,7 @@ from controlador.historial_demo import ControladorHistorialDemo
 from controlador.login import ControladorLogin
 from controlador.pedidos_demo import ControladorPedidosDemo
 from controlador.productos_demo import ControladorProductosDemo
+from controlador.reportes_demo import ControladorReportesDemo
 from controlador.ventas_demo import ControladorVentasDemo
 
 __all__ = [
@@ -15,5 +16,6 @@ __all__ = [
     "ControladorLogin",
     "ControladorPedidosDemo",
     "ControladorProductosDemo",
+    "ControladorReportesDemo",
     "ControladorVentasDemo",
 ]

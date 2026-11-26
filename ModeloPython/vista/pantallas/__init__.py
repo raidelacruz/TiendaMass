@@ -6,6 +6,7 @@ from vista.pantallas.historial import HistorialScreen
 from vista.pantallas.login import LoginScreen
 from vista.pantallas.pedidos import PedidosScreen
 from vista.pantallas.productos import ProductosScreen
+from vista.pantallas.reportes import ReportesScreen
 from vista.pantallas.ventas import VentasScreen
 
 __all__ = [
@@ -15,5 +16,6 @@ __all__ = [
     "LoginScreen",
     "PedidosScreen",
     "ProductosScreen",
+    "ReportesScreen",
     "VentasScreen",
 ]

@@ -10,12 +10,14 @@ from controlador.dashboard import ControladorDashboard, SeccionDashboard
 from controlador.historial_demo import ControladorHistorialDemo
 from controlador.pedidos_demo import ControladorPedidosDemo
 from controlador.productos_demo import ControladorProductosDemo
+from controlador.reportes_demo import ControladorReportesDemo
 from controlador.ventas_demo import ControladorVentasDemo
 from util.rutas import ruta_recurso
 from vista.pantallas.clientes import ClientesScreen
 from vista.pantallas.historial import HistorialScreen
 from vista.pantallas.pedidos import PedidosScreen
 from vista.pantallas.productos import ProductosScreen
+from vista.pantallas.reportes import ReportesScreen
 from vista.pantallas.ventas import VentasScreen
 from vista.tema import (
     AMARILLO,
@@ -44,6 +46,9 @@ class DashboardScreen(ctk.CTkFrame):
         self._on_logout = on_logout
         self._controlador_ventas = ControladorVentasDemo()
         self._controlador_historial = ControladorHistorialDemo(
+            self._controlador_ventas
+        )
+        self._controlador_reportes = ControladorReportesDemo(
             self._controlador_ventas
         )
         self._nav_buttons: dict[str, ctk.CTkButton] = {}
@@ -234,6 +239,11 @@ class DashboardScreen(ctk.CTkFrame):
             HistorialScreen(
                 self._page,
                 controlador=self._controlador_historial,
+            ).grid(row=0, column=0, columnspan=3, sticky="nsew")
+        elif section.clave == "reportes":
+            ReportesScreen(
+                self._page,
+                controlador=self._controlador_reportes,
             ).grid(row=0, column=0, columnspan=3, sticky="nsew")
         else:
             self._mostrar_modulo_en_desarrollo(section)
