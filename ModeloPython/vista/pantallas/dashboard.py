@@ -7,8 +7,10 @@ from PIL import Image
 
 from controlador.clientes_demo import ControladorClientesDemo
 from controlador.dashboard import ControladorDashboard, SeccionDashboard
+from controlador.productos_demo import ControladorProductosDemo
 from util.rutas import ruta_recurso
 from vista.pantallas.clientes import ClientesScreen
+from vista.pantallas.productos import ProductosScreen
 from vista.tema import (
     AMARILLO,
     AZUL,
@@ -202,6 +204,11 @@ class DashboardScreen(ctk.CTkFrame):
             ClientesScreen(
                 self._page,
                 controlador=ControladorClientesDemo(),
+            ).grid(row=0, column=0, columnspan=3, sticky="nsew")
+        elif section.clave == "productos":
+            ProductosScreen(
+                self._page,
+                controlador=ControladorProductosDemo(),
             ).grid(row=0, column=0, columnspan=3, sticky="nsew")
         else:
             self._mostrar_modulo_en_desarrollo(section)
