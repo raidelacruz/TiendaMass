@@ -1,8 +1,8 @@
 # TiendaMass Python
 
-Esqueleto de arquitectura para la migración de TiendaMass. Esta etapa prepara
-los paquetes y el arranque visual mínimo; todavía no migra clases ni reglas de
-negocio Java.
+Aplicación de escritorio para la migración de TiendaMass. El login y el
+dashboard con navegación están implementados; los módulos de negocio aún no se
+han migrado.
 
 ## Responsabilidades
 
@@ -58,5 +58,8 @@ También se instalará el comando `tiendamass` al instalar el proyecto. Las
 rutas de datos se resolverán respecto a la ubicación del proyecto, no al
 directorio de trabajo desde el que se inicie.
 
-La ventana de arranque actual es deliberadamente un marcador visual; las
-pantallas y flujos funcionales se implementarán en sus etapas correspondientes.
+El acceso se valida contra `recursos/usuarios.txt` desde el controlador. El
+dashboard ofrece Inicio, Clientes, Productos, Pedidos, Ventas, Historial y
+Reportes. Las secciones de negocio muestran «Módulo en desarrollo» hasta que
+se migren sus operaciones; no se presentan registros ni estadísticas ficticias.
+Cerrar sesión limpia el usuario y el estado de navegación y vuelve al login.
