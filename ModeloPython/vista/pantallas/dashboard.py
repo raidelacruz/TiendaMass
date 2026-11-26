@@ -5,8 +5,10 @@ from collections.abc import Callable
 import customtkinter as ctk
 from PIL import Image
 
+from controlador.clientes_demo import ControladorClientesDemo
 from controlador.dashboard import ControladorDashboard, SeccionDashboard
 from util.rutas import ruta_recurso
+from vista.pantallas.clientes import ClientesScreen
 from vista.tema import (
     AMARILLO,
     AZUL,
@@ -14,7 +16,6 @@ from vista.tema import (
     BLANCO,
     BORDE,
     FONDO,
-    TEXTO,
     TEXTO_SECUNDARIO,
 )
 
@@ -197,6 +198,11 @@ class DashboardScreen(ctk.CTkFrame):
 
         if section.clave == "inicio":
             self._mostrar_inicio()
+        elif section.clave == "clientes":
+            ClientesScreen(
+                self._page,
+                controlador=ControladorClientesDemo(),
+            ).grid(row=0, column=0, columnspan=3, sticky="nsew")
         else:
             self._mostrar_modulo_en_desarrollo(section)
 
