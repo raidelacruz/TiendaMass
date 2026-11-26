@@ -7,11 +7,13 @@ from PIL import Image
 
 from controlador.clientes_demo import ControladorClientesDemo
 from controlador.dashboard import ControladorDashboard, SeccionDashboard
+from controlador.historial_demo import ControladorHistorialDemo
 from controlador.pedidos_demo import ControladorPedidosDemo
 from controlador.productos_demo import ControladorProductosDemo
 from controlador.ventas_demo import ControladorVentasDemo
 from util.rutas import ruta_recurso
 from vista.pantallas.clientes import ClientesScreen
+from vista.pantallas.historial import HistorialScreen
 from vista.pantallas.pedidos import PedidosScreen
 from vista.pantallas.productos import ProductosScreen
 from vista.pantallas.ventas import VentasScreen
@@ -40,6 +42,10 @@ class DashboardScreen(ctk.CTkFrame):
         self._usuario = usuario
         self._controlador = controlador
         self._on_logout = on_logout
+        self._controlador_ventas = ControladorVentasDemo()
+        self._controlador_historial = ControladorHistorialDemo(
+            self._controlador_ventas
+        )
         self._nav_buttons: dict[str, ctk.CTkButton] = {}
         self._logo = ctk.CTkImage(
             light_image=Image.open(ruta_recurso("logo_tiendamass.png")),
@@ -222,7 +228,12 @@ class DashboardScreen(ctk.CTkFrame):
         elif section.clave == "ventas":
             VentasScreen(
                 self._page,
-                controlador=ControladorVentasDemo(),
+                controlador=self._controlador_ventas,
+            ).grid(row=0, column=0, columnspan=3, sticky="nsew")
+        elif section.clave == "historial":
+            HistorialScreen(
+                self._page,
+                controlador=self._controlador_historial,
             ).grid(row=0, column=0, columnspan=3, sticky="nsew")
         else:
             self._mostrar_modulo_en_desarrollo(section)
