@@ -1,4 +1,6 @@
 from estructuras.nodo_producto import NodoProducto
+from modelo.producto import Producto
+from util.archivo_util import ArchivoUtil
 
 
 class ListaProductos:
@@ -76,3 +78,24 @@ class ListaProductos:
         while actual is not None:
             print(actual.get_producto())
             actual = actual.get_siguiente()
+
+    def guardar_en_archivo(self, ruta):
+        lineas = []
+        actual = self.cabeza
+
+        while actual is not None:
+            lineas.append(actual.get_producto().to_csv())
+            actual = actual.get_siguiente()
+
+        ArchivoUtil.escribir_archivo(ruta, lineas)
+
+    def cargar_desde_archivo(self, ruta):
+        lineas = ArchivoUtil.leer_archivo(ruta)
+
+        for linea in lineas:
+            if linea:
+                partes = linea.split(",")
+                if len(partes) == 4:
+                    id_prod, nombre, precio, categoria = partes
+                    producto = Producto(id_prod, nombre, float(precio), categoria)
+                    self.agregar_producto(producto)

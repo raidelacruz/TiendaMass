@@ -30,5 +30,8 @@ class Producto:
     def get_categoria(self):
         return self.categoria
 
+    def to_csv(self):
+        return f"{self.id},{self.nombre},{self.precio},{self.categoria}"
+
     def __str__(self):
         return f"{self.id:<4} | {self.nombre:<14} | S/ {self.precio:.2f} | {self.categoria}"

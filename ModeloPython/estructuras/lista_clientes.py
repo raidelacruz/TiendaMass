@@ -1,5 +1,6 @@
 from estructuras.nodo_cliente import NodoCliente
 from modelo.cliente import Cliente
+from util.archivo_util import ArchivoUtil
 
 
 class ListaClientes:
@@ -74,3 +75,24 @@ class ListaClientes:
         while actual is not None:
             print(actual.get_cliente())
             actual = actual.get_siguiente()
+
+    def guardar_en_archivo(self, ruta):
+        lineas = []
+        actual = self.cabeza
+
+        while actual is not None:
+            lineas.append(actual.get_cliente().to_csv())
+            actual = actual.get_siguiente()
+
+        ArchivoUtil.escribir_archivo(ruta, lineas)
+
+    def cargar_desde_archivo(self, ruta):
+        lineas = ArchivoUtil.leer_archivo(ruta)
+
+        for linea in lineas:
+            if linea:
+                partes = linea.split(",")
+                if len(partes) == 4:
+                    id_cliente, nombre, ap_paterno, ap_materno = partes
+                    cliente = Cliente(id_cliente, nombre, ap_paterno, ap_materno)
+                    self.agregar_cliente(cliente)
