@@ -1,4 +1,4 @@
-30,Natalia,Montoya,Calderón
+30,Natalia,Montoya,Calderón,70509645,9615163,mon@gmail.com
 29,Óscar,Escobar,Huerta
 28,Paola,Quiroz,Valverde
 27,Alberto,Domínguez,Espinoza
@@ -28,4 +28,3 @@
 3,Pedro,Martínez,Sánchez
 2,Ana,López,Gonzales
 1,Juan,Pérez,Ramírez
-
