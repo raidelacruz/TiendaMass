@@ -493,7 +493,7 @@ class NuevaVentaDialog(ctk.CTkToplevel):
         actions.grid_columnconfigure((0, 1), weight=1)
         ctk.CTkButton(
             actions,
-            text="Registrar venta demo",
+            text="Registrar venta",
             height=42,
             fg_color=AZUL,
             hover_color="#0052A3",

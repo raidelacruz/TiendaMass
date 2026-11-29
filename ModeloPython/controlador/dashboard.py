@@ -14,13 +14,13 @@ class SeccionDashboard:
 
 
 SECCIONES = (
-    SeccionDashboard("inicio", "Inicio", "⌂", "Resumen del sistema"),
-    SeccionDashboard("clientes", "Clientes", "♙", "Registro y consulta de clientes"),
-    SeccionDashboard("productos", "Productos", "▦", "Productos y categorías"),
-    SeccionDashboard("pedidos", "Pedidos", "▤", "Pedidos pendientes"),
-    SeccionDashboard("ventas", "Ventas", "$", "Punto de venta"),
-    SeccionDashboard("historial", "Historial", "↻", "Historial de ventas"),
-    SeccionDashboard("reportes", "Reportes", "▥", "Reportes y estadísticas"),
+    SeccionDashboard("inicio", "Inicio", "inicio", "Resumen del sistema"),
+    SeccionDashboard("clientes", "Clientes", "clientes", "Registro y consulta de clientes"),
+    SeccionDashboard("productos", "Productos", "productos", "Productos y categorías"),
+    SeccionDashboard("pedidos", "Pedidos", "pedidos", "Pedidos pendientes"),
+    SeccionDashboard("ventas", "Ventas", "dinero", "Punto de venta"),
+    SeccionDashboard("historial", "Historial", "historial", "Historial de ventas"),
+    SeccionDashboard("reportes", "Reportes", "reportes", "Reportes y estadísticas"),
 )
 
 

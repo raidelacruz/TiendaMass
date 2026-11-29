@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 
+from vista.componentes.iconos import cargar_icono
 import customtkinter as ctk
 from PIL import Image
 
@@ -61,6 +62,7 @@ class DashboardScreen(ctk.CTkFrame):
             self._controlador_ventas
         )
         self._nav_buttons: dict[str, ctk.CTkButton] = {}
+        self._nav_icons: dict[str, tuple[ctk.CTkImage, ctk.CTkImage]] = {}
         self._logo = ctk.CTkImage(
             light_image=Image.open(ruta_recurso("logo_tiendamass.png")),
             size=(176, 70),
@@ -106,13 +108,19 @@ class DashboardScreen(ctk.CTkFrame):
         nav_frame.grid(row=2, column=0, padx=12, sticky="new")
 
         for section in self._controlador.secciones:
+            ico_inactivo = cargar_icono(section.icono, "#F4F8FF", 20)
+            ico_activo = cargar_icono(section.icono, AZUL_OSCURO, 20)
+            self._nav_icons[section.clave] = (ico_inactivo, ico_activo)
+
             button = ctk.CTkButton(
                 nav_frame,
-                text=f"{section.icono}    {section.titulo}",
+                text=f"  {section.titulo}",
                 anchor="w",
                 height=44,
                 corner_radius=10,
                 border_spacing=12,
+                image=ico_inactivo,
+                compound="left",
                 fg_color="transparent",
                 hover_color="#174B7F",
                 text_color="#F4F8FF",
@@ -213,6 +221,7 @@ class DashboardScreen(ctk.CTkFrame):
             button.configure(
                 fg_color=AMARILLO if active else "transparent",
                 text_color=AZUL_OSCURO if active else "#F4F8FF",
+                image=self._nav_icons[key][1 if active else 0],
                 font=ctk.CTkFont(size=14, weight="bold" if active else "normal"),
             )
 
@@ -310,13 +319,12 @@ class DashboardScreen(ctk.CTkFrame):
 
         icon = ctk.CTkLabel(
             card,
-            text=section.icono,
+            text="",
+            image=cargar_icono(section.icono, AZUL_OSCURO, 26),
             width=48,
             height=48,
             corner_radius=14,
             fg_color="#FFF4C2",
-            text_color=AZUL_OSCURO,
-            font=ctk.CTkFont(size=24, weight="bold"),
         )
         icon.grid(row=0, column=0, padx=18, pady=(18, 12), sticky="w")
 
