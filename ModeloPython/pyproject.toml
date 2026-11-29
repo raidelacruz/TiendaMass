@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tiendamass"
+version = "0.1.0"
+description = "Migración de escritorio de TiendaMass a Python y CustomTkinter"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "customtkinter>=5.2.2",
+    "Pillow>=10.0.0",
+]
+
+[project.scripts]
+tiendamass = "main:main"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["algoritmos*", "controlador*", "modelo*", "util*", "vista*"]

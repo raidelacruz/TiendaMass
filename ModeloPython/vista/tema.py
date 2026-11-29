@@ -1,0 +1,12 @@
+"""Colores y estilos compartidos de la interfaz TiendaMass."""
+
+AZUL = "#0066CC"
+AZUL_OSCURO = "#003366"
+AMARILLO = "#FFCC00"
+FONDO = "#F3F6FA"
+FONDO_LOGIN = "#FFF8DF"
+BLANCO = "#FFFFFF"
+TEXTO = "#172B4D"
+TEXTO_SECUNDARIO = "#64748B"
+BORDE = "#E2E8F0"
+ERROR = "#B42318"
