@@ -1,13 +1,13 @@
-"""Panel visual de reportes sobre ventas de demostración."""
+"""Panel visual de reportes y estadísticas de ventas."""
 
 from tkinter import Misc, ttk
 
 import customtkinter as ctk
 
-from controlador.reportes_demo import (
-    ControladorReportesDemo,
-    ProductoMasVendidoDemo,
-    ResumenFechaDemo,
+from controlador.reportes import (
+    ControladorReportes,
+    ProductoMasVendido,
+    ResumenFecha,
 )
 from vista.tema import (
     AMARILLO,
@@ -35,10 +35,10 @@ class ReportesScreen(ctk.CTkFrame):
     def __init__(
         self,
         master: Misc,
-        controlador: ControladorReportesDemo | None = None,
+        controlador: ControladorReportes | None = None,
     ) -> None:
         super().__init__(master, fg_color=FONDO, corner_radius=0)
-        self._controlador = controlador or ControladorReportesDemo()
+        self._controlador = controlador or ControladorReportes()
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(4, weight=1)
 
@@ -335,7 +335,7 @@ class ReportesScreen(ctk.CTkFrame):
         if ventas:
             alcance = f"Filtro aplicado: {fecha}" if fecha else "Todas las fechas"
             self._status.configure(
-                text=f"{alcance} · {ventas} venta(s) de demostración.",
+                text=f"{alcance} · {ventas} venta(s) registradas.",
                 text_color=TEXTO_SECUNDARIO,
             )
         else:
@@ -346,7 +346,7 @@ class ReportesScreen(ctk.CTkFrame):
 
     def _mostrar_productos(
         self,
-        productos: tuple[ProductoMasVendidoDemo, ...],
+        productos: tuple[ProductoMasVendido, ...],
     ) -> None:
         for child in self._products_chart.winfo_children():
             child.destroy()
@@ -396,7 +396,7 @@ class ReportesScreen(ctk.CTkFrame):
 
     def _mostrar_fechas(
         self,
-        resumen: tuple[ResumenFechaDemo, ...],
+        resumen: tuple[ResumenFecha, ...],
     ) -> None:
         for item in self._dates_tree.get_children():
             self._dates_tree.delete(item)

@@ -22,12 +22,12 @@ class ControladorVentas:
 
     def __init__(
         self,
-        controlador_clientes: ControladorClientes,
-        controlador_productos: ControladorProductos,
+        controlador_clientes: ControladorClientes | None = None,
+        controlador_productos: ControladorProductos | None = None,
         ruta_ventas: str | Path = "recursos/ventas.txt",
     ) -> None:
-        self._ctrl_clientes = controlador_clientes
-        self._ctrl_productos = controlador_productos
+        self._ctrl_clientes = controlador_clientes or ControladorClientes()
+        self._ctrl_productos = controlador_productos or ControladorProductos()
         self._registro = RegistroVentas(ruta=ruta_ventas, cargar=True)
         self._pila = PilaVentas()
         for venta in self._registro.obtener_ventas():

@@ -23,12 +23,12 @@ class ControladorPedidos:
 
     def __init__(
         self,
-        controlador_clientes: ControladorClientes,
-        controlador_productos: ControladorProductos,
+        controlador_clientes: ControladorClientes | None = None,
+        controlador_productos: ControladorProductos | None = None,
         ruta_pedidos: str | Path = "recursos/pedidos.txt",
     ) -> None:
-        self._clientes = controlador_clientes
-        self._productos = controlador_productos
+        self._clientes = controlador_clientes or ControladorClientes()
+        self._productos = controlador_productos or ControladorProductos()
         self._cola = ColaPedidos(ruta=ruta_pedidos, cargar=True)
 
     @staticmethod

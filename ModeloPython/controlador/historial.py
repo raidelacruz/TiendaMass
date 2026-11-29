@@ -9,8 +9,8 @@ from util.rutas import normalizar_texto
 class ControladorHistorial:
     """Expone las ventas reales en orden LIFO (más recientes primero) con filtros."""
 
-    def __init__(self, controlador_ventas: ControladorVentas) -> None:
-        self._controlador_ventas = controlador_ventas
+    def __init__(self, controlador_ventas: ControladorVentas | None = None) -> None:
+        self._controlador_ventas = controlador_ventas or ControladorVentas()
 
     @property
     def controlador_ventas(self) -> ControladorVentas:

@@ -1,11 +1,11 @@
-"""Pantalla de consulta del historial de ventas de demostración."""
+"""Pantalla de consulta del historial de ventas."""
 
 from tkinter import Misc, ttk
 
 import customtkinter as ctk
 
-from controlador.historial_demo import ControladorHistorialDemo
-from controlador.ventas_demo import FilaVentaDemo
+from controlador.historial import ControladorHistorial
+from controlador.ventas import FilaVenta
 from vista.pantallas.ventas import DetalleVentaDialog
 from vista.tema import (
     AZUL,
@@ -27,15 +27,15 @@ COLUMNAS = (
 
 
 class HistorialScreen(ctk.CTkFrame):
-    """Consulta de ventas demo compartidas con el módulo Ventas."""
+    """Consulta de ventas compartidas con el módulo Ventas."""
 
     def __init__(
         self,
         master: Misc,
-        controlador: ControladorHistorialDemo | None = None,
+        controlador: ControladorHistorial | None = None,
     ) -> None:
         super().__init__(master, fg_color=FONDO, corner_radius=0)
-        self._controlador = controlador or ControladorHistorialDemo()
+        self._controlador = controlador or ControladorHistorial()
         self._active_dialog: ctk.CTkToplevel | None = None
         self._crear_interfaz()
         self._mostrar_ventas(self._controlador.ventas)
@@ -257,7 +257,7 @@ class HistorialScreen(ctk.CTkFrame):
         self._mostrar_ventas(self._controlador.ventas)
         self._status.configure(text="", text_color=TEXTO_SECUNDARIO)
 
-    def _mostrar_ventas(self, ventas: tuple[FilaVentaDemo, ...]) -> None:
+    def _mostrar_ventas(self, ventas: tuple[FilaVenta, ...]) -> None:
         todas_las_ventas = self._controlador.ventas
         for item in self._tree.get_children():
             self._tree.delete(item)

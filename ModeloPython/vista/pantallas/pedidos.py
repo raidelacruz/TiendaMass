@@ -1,14 +1,14 @@
-"""Interfaz de pedidos pendientes de demostración, sin persistencia."""
+"""Interfaz de pedidos pendientes en cola FIFO."""
 
 from collections.abc import Callable
 from tkinter import Misc, ttk
 
 import customtkinter as ctk
 
-from controlador.pedidos_demo import (
+from controlador.pedidos import (
     ESTADO_PENDIENTE,
-    ControladorPedidosDemo,
-    FilaPedidoDemo,
+    ControladorPedidos,
+    FilaPedido,
 )
 from vista.tema import (
     AMARILLO,
@@ -39,10 +39,10 @@ class PedidosScreen(ctk.CTkFrame):
     def __init__(
         self,
         master: Misc,
-        controlador: ControladorPedidosDemo | None = None,
+        controlador: ControladorPedidos | None = None,
     ) -> None:
         super().__init__(master, fg_color=FONDO, corner_radius=0)
-        self._controlador = controlador or ControladorPedidosDemo()
+        self._controlador = controlador or ControladorPedidos()
         self._active_dialog: ctk.CTkToplevel | None = None
         self._crear_interfaz()
         self._mostrar_filas(self._controlador.filas)
@@ -296,7 +296,7 @@ class PedidosScreen(ctk.CTkFrame):
         self._mostrar_filas(self._controlador.filas)
         self._status.configure(text="", text_color=TEXTO_SECUNDARIO)
 
-    def _mostrar_filas(self, filas: tuple[FilaPedidoDemo, ...]) -> None:
+    def _mostrar_filas(self, filas: tuple[FilaPedido, ...]) -> None:
         for item in self._tree.get_children():
             self._tree.delete(item)
         for fila in filas:
@@ -319,7 +319,7 @@ class PedidosScreen(ctk.CTkFrame):
         else:
             self._empty_message.grid()
 
-    def _fila_seleccionada(self) -> FilaPedidoDemo | None:
+    def _fila_seleccionada(self) -> FilaPedido | None:
         selection = self._tree.selection()
         if not selection:
             self._status.configure(
@@ -489,7 +489,7 @@ class PedidoFormDialog(ctk.CTkToplevel):
                 self._on_saved()
             self.destroy()
             return
-        error = ControladorPedidosDemo.validar_formulario(valores)
+        error = ControladorPedidos.validar_formulario(valores)
         if error:
             self._message.configure(text=error, text_color="#A12B2B")
             return
@@ -497,13 +497,13 @@ class PedidoFormDialog(ctk.CTkToplevel):
 
 
 class PedidoDetailsDialog(ctk.CTkToplevel):
-    """Detalles o comprobante de solo lectura para un pedido de demostración."""
+    """Detalles o comprobante de solo lectura para un pedido."""
 
     def __init__(
         self,
         master: Misc,
-        fila: FilaPedidoDemo,
-        controlador: ControladorPedidosDemo,
+        fila: FilaPedido,
+        controlador: ControladorPedidos,
         *,
         atendido: bool = False,
     ) -> None:
@@ -518,8 +518,8 @@ class PedidoDetailsDialog(ctk.CTkToplevel):
 
     def _crear_interfaz(
         self,
-        fila: FilaPedidoDemo,
-        controlador: ControladorPedidosDemo,
+        fila: FilaPedido,
+        controlador: ControladorPedidos,
         *,
         atendido: bool,
     ) -> None:
@@ -527,7 +527,7 @@ class PedidoDetailsDialog(ctk.CTkToplevel):
         card.pack(fill="both", expand=True, padx=22, pady=22)
         ctk.CTkLabel(
             card,
-            text="Comprobante de demostración" if atendido else "Detalles del pedido",
+            text="Comprobante de atención" if atendido else "Detalles del pedido",
             anchor="w",
             font=ctk.CTkFont(size=22, weight="bold"),
             text_color=AZUL_OSCURO,
@@ -539,7 +539,7 @@ class PedidoDetailsDialog(ctk.CTkToplevel):
         self._dato(
             card,
             "Estado",
-            "Atendido (demostración)" if atendido else ESTADO_PENDIENTE,
+            "Atendido" if atendido else ESTADO_PENDIENTE,
         )
 
         ctk.CTkLabel(
@@ -576,7 +576,7 @@ class PedidoDetailsDialog(ctk.CTkToplevel):
         if atendido:
             ctk.CTkLabel(
                 card,
-                text="Solo demostración: no se guardó ni se añadió al historial.",
+                text="Pedido desencolado y actualizado en pedidos.txt.",
                 anchor="w",
                 font=ctk.CTkFont(size=11),
                 text_color=TEXTO_SECUNDARIO,

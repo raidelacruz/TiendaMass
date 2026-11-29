@@ -6,9 +6,9 @@ from tkinter import ttk
 
 import customtkinter as ctk
 
-from controlador.clientes_demo import (
-    ControladorClientesDemo,
-    FilaClienteDemo,
+from controlador.clientes import (
+    ControladorClientes,
+    FilaCliente,
 )
 from vista.tema import (
     AMARILLO,
@@ -38,10 +38,10 @@ class ClientesScreen(ctk.CTkFrame):
     def __init__(
         self,
         master: Misc,
-        controlador: ControladorClientesDemo | None = None,
+        controlador: ControladorClientes | None = None,
     ) -> None:
         super().__init__(master, fg_color=FONDO, corner_radius=0)
-        self._controlador = controlador or ControladorClientesDemo()
+        self._controlador = controlador or ControladorClientes()
         self._crear_interfaz()
         self._mostrar_filas(self._controlador.filas)
 
@@ -108,12 +108,12 @@ class ClientesScreen(ctk.CTkFrame):
         )
         self._clear_button.grid(row=0, column=1, padx=(0, 16), pady=(14, 8))
 
-        demo_badge = ctk.CTkFrame(
+        status_badge = ctk.CTkFrame(
             search_card,
             fg_color="#E8F5E9",
             corner_radius=7,
         )
-        demo_badge.grid(
+        status_badge.grid(
             row=1,
             column=0,
             columnspan=2,
@@ -122,7 +122,7 @@ class ClientesScreen(ctk.CTkFrame):
             pady=(0, 14),
         )
         ctk.CTkLabel(
-            demo_badge,
+            status_badge,
             text="DATOS REALES · Sincronizado con recursos/clientes.txt (UTF-8)",
             font=ctk.CTkFont(size=11, weight="bold"),
             text_color="#18794E",
@@ -296,7 +296,7 @@ class ClientesScreen(ctk.CTkFrame):
         self._mostrar_filas(self._controlador.filas)
         self._status.configure(text="", text_color=TEXTO_SECUNDARIO)
 
-    def _mostrar_filas(self, filas: tuple[FilaClienteDemo, ...]) -> None:
+    def _mostrar_filas(self, filas: tuple[FilaCliente, ...]) -> None:
         for item in self._tree.get_children():
             self._tree.delete(item)
         for fila in filas:
@@ -306,7 +306,7 @@ class ClientesScreen(ctk.CTkFrame):
         else:
             self._empty_message.grid()
 
-    def _fila_seleccionada(self) -> FilaClienteDemo | None:
+    def _fila_seleccionada(self) -> FilaCliente | None:
         seleccion = self._tree.selection()
         if not seleccion:
             self._status.configure(
@@ -403,7 +403,7 @@ class ClienteFormDialog(ctk.CTkToplevel):
         self,
         master: Misc,
         titulo: str,
-        fila: FilaClienteDemo | None = None,
+        fila: FilaCliente | None = None,
         controlador: object | None = None,
         on_saved: object | None = None,
     ) -> None:
@@ -420,7 +420,7 @@ class ClienteFormDialog(ctk.CTkToplevel):
         self._campos: dict[str, ctk.CTkEntry] = {}
         self._crear_formulario(fila)
 
-    def _crear_formulario(self, fila: FilaClienteDemo | None) -> None:
+    def _crear_formulario(self, fila: FilaCliente | None) -> None:
         card = ctk.CTkFrame(self, fg_color=BLANCO, corner_radius=18)
         card.pack(fill="both", expand=True, padx=22, pady=22)
         ctk.CTkLabel(
@@ -504,7 +504,7 @@ class ClienteFormDialog(ctk.CTkToplevel):
                 self._on_saved(msg)
             self.destroy()
             return
-        error = ControladorClientesDemo.validar_formulario(values)
+        error = ControladorClientes.validar_formulario(values)
         if error:
             self._message.configure(text=error, text_color="#A12B2B")
             return
@@ -512,9 +512,9 @@ class ClienteFormDialog(ctk.CTkToplevel):
 
 
 class ClienteDetailsDialog(ctk.CTkToplevel):
-    """Vista de solo lectura para una fila de demostración."""
+    """Vista de solo lectura para un cliente registrado."""
 
-    def __init__(self, master: Misc, fila: FilaClienteDemo) -> None:
+    def __init__(self, master: Misc, fila: FilaCliente) -> None:
         super().__init__(master)
         self.title("Detalles del cliente")
         self.geometry("440x420")

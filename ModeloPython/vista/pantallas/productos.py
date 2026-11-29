@@ -1,14 +1,13 @@
-"""Interfaz del catálogo de demostración, sin persistencia ni entidad de dominio."""
+"""Interfaz de gestión de productos y categorías."""
 
 from collections.abc import Callable
 from tkinter import Misc, ttk
 
 import customtkinter as ctk
 
-from controlador.productos_demo import (
-    CATEGORIAS_DEMO,
-    ControladorProductosDemo,
-    FilaProductoDemo,
+from controlador.productos import (
+    ControladorProductos,
+    FilaProducto,
 )
 from vista.tema import (
     AMARILLO,
@@ -39,10 +38,10 @@ class ProductosScreen(ctk.CTkFrame):
     def __init__(
         self,
         master: Misc,
-        controlador: ControladorProductosDemo | None = None,
+        controlador: ControladorProductos | None = None,
     ) -> None:
         super().__init__(master, fg_color=FONDO, corner_radius=0)
-        self._controlador = controlador or ControladorProductosDemo()
+        self._controlador = controlador or ControladorProductos()
         self._active_dialog: ctk.CTkToplevel | None = None
         self._crear_interfaz()
         self._mostrar_filas(self._controlador.filas)
@@ -307,7 +306,7 @@ class ProductosScreen(ctk.CTkFrame):
         self._mostrar_filas(self._controlador.filas)
         self._status.configure(text="", text_color=TEXTO_SECUNDARIO)
 
-    def _mostrar_filas(self, filas: tuple[FilaProductoDemo, ...]) -> None:
+    def _mostrar_filas(self, filas: tuple[FilaProducto, ...]) -> None:
         for item in self._tree.get_children():
             self._tree.delete(item)
         for product_id, name, price, category, stock in filas:
@@ -332,7 +331,7 @@ class ProductosScreen(ctk.CTkFrame):
         else:
             self._empty_message.grid()
 
-    def _fila_seleccionada(self) -> FilaProductoDemo | None:
+    def _fila_seleccionada(self) -> FilaProducto | None:
         selection = self._tree.selection()
         if not selection:
             self._status.configure(
@@ -465,8 +464,8 @@ class ProductoFormDialog(ctk.CTkToplevel):
         master: Misc,
         titulo: str,
         *,
-        fila: FilaProductoDemo | None = None,
-        categorias: tuple[str, ...] = CATEGORIAS_DEMO,
+        fila: FilaProducto | None = None,
+        categorias: tuple[str, ...] = (),
         controlador: object | None = None,
         on_saved: object | None = None,
     ) -> None:
@@ -485,7 +484,7 @@ class ProductoFormDialog(ctk.CTkToplevel):
 
     def _crear_formulario(
         self,
-        fila: FilaProductoDemo | None,
+        fila: FilaProducto | None,
         categorias: tuple[str, ...],
     ) -> None:
         card = ctk.CTkFrame(self, fg_color=BLANCO, corner_radius=18)
@@ -580,7 +579,7 @@ class ProductoFormDialog(ctk.CTkToplevel):
                 self._on_saved(msg)
             self.destroy()
             return
-        error = ControladorProductosDemo.validar_formulario(values)
+        error = ControladorProductos.validar_formulario(values)
         if error:
             self._message.configure(text=error, text_color="#A12B2B")
             return
@@ -588,9 +587,9 @@ class ProductoFormDialog(ctk.CTkToplevel):
 
 
 class ProductoDetailsDialog(ctk.CTkToplevel):
-    """Vista de solo lectura para una fila de demostración."""
+    """Vista de solo lectura para un producto registrado."""
 
-    def __init__(self, master: Misc, fila: FilaProductoDemo) -> None:
+    def __init__(self, master: Misc, fila: FilaProducto) -> None:
         super().__init__(master)
         self.title("Detalles del producto")
         self.geometry("440x420")
@@ -651,10 +650,10 @@ class StockDialog(ctk.CTkToplevel):
     def __init__(
         self,
         master: Misc,
-        fila: FilaProductoDemo,
+        fila: FilaProducto,
         *,
         aumentar: bool,
-        controlador: ControladorProductosDemo,
+        controlador: ControladorProductos,
         on_updated: Callable[[], None],
     ) -> None:
         super().__init__(master)
@@ -670,7 +669,7 @@ class StockDialog(ctk.CTkToplevel):
         self._on_updated = on_updated
         self._crear_interfaz(fila)
 
-    def _crear_interfaz(self, fila: FilaProductoDemo) -> None:
+    def _crear_interfaz(self, fila: FilaProducto) -> None:
         card = ctk.CTkFrame(self, fg_color=BLANCO, corner_radius=18)
         card.pack(fill="both", expand=True, padx=22, pady=22)
         action = "Aumentar" if self._aumentar else "Disminuir"
@@ -709,7 +708,7 @@ class StockDialog(ctk.CTkToplevel):
         buttons.pack(fill="x", padx=24, pady=(8, 18))
         ctk.CTkButton(
             buttons,
-            text=f"{action} en demostración",
+            text=f"{action} stock",
             height=40,
             fg_color=AZUL,
             hover_color="#0052A3",

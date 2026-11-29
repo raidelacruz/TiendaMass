@@ -1,14 +1,14 @@
-"""Pantalla de ventas en memoria con catálogo y clientes de demostración."""
+"""Pantalla de punto de venta conectado al inventario y registro de ventas."""
 
 from collections.abc import Callable
 from tkinter import Misc, ttk
 
 import customtkinter as ctk
 
-from controlador.ventas_demo import (
-    ControladorVentasDemo,
-    DetalleVentaDemo,
-    FilaVentaDemo,
+from controlador.ventas import (
+    ControladorVentas,
+    DetalleVenta,
+    FilaVenta,
 )
 from vista.tema import (
     AMARILLO,
@@ -31,15 +31,15 @@ COLUMNAS = (
 
 
 class VentasScreen(ctk.CTkFrame):
-    """Historial de ventas demo y punto de registro temporal."""
+    """Historial de ventas y punto de registro en vivo."""
 
     def __init__(
         self,
         master: Misc,
-        controlador: ControladorVentasDemo | None = None,
+        controlador: ControladorVentas | None = None,
     ) -> None:
         super().__init__(master, fg_color=FONDO, corner_radius=0)
-        self._controlador = controlador or ControladorVentasDemo()
+        self._controlador = controlador or ControladorVentas()
         self._active_dialog: ctk.CTkToplevel | None = None
         self._crear_interfaz()
         self._mostrar_ventas(self._controlador.ventas)
@@ -258,7 +258,7 @@ class VentasScreen(ctk.CTkFrame):
         self._mostrar_ventas(self._controlador.ventas)
         self._status.configure(text="", text_color=TEXTO_SECUNDARIO)
 
-    def _mostrar_ventas(self, ventas: tuple[FilaVentaDemo, ...]) -> None:
+    def _mostrar_ventas(self, ventas: tuple[FilaVenta, ...]) -> None:
         todas_las_ventas = self._controlador.ventas
         for item in self._tree.get_children():
             self._tree.delete(item)
@@ -284,7 +284,7 @@ class VentasScreen(ctk.CTkFrame):
         else:
             self._empty_message.grid()
 
-    def _venta_seleccionada(self) -> FilaVentaDemo | None:
+    def _venta_seleccionada(self) -> FilaVenta | None:
         seleccion = self._tree.selection()
         if not seleccion:
             self._status.configure(
@@ -328,7 +328,7 @@ class VentasScreen(ctk.CTkFrame):
                 self._controlador,
             )
 
-    def _venta_registrada(self, venta: FilaVentaDemo) -> None:
+    def _venta_registrada(self, venta: FilaVenta) -> None:
         self._search_entry.delete(0, "end")
         self._mostrar_ventas(self._controlador.ventas)
         for item in self._tree.get_children():
@@ -350,8 +350,8 @@ class NuevaVentaDialog(ctk.CTkToplevel):
         self,
         master: Misc,
         *,
-        controlador: ControladorVentasDemo,
-        on_registered: Callable[[FilaVentaDemo], None],
+        controlador: ControladorVentas,
+        on_registered: Callable[[FilaVenta], None],
     ) -> None:
         super().__init__(master)
         self.title("Nueva venta")
@@ -382,7 +382,7 @@ class NuevaVentaDialog(ctk.CTkToplevel):
         ).grid(row=0, column=0, sticky="ew", padx=24, pady=(20, 2))
         ctk.CTkLabel(
             card,
-            text="Selecciona un cliente y agrega uno o más productos de demostración.",
+            text="Selecciona un cliente y agrega uno o más productos a la venta.",
             anchor="w",
             font=ctk.CTkFont(size=12),
             text_color=TEXTO_SECUNDARIO,
@@ -645,7 +645,7 @@ class NuevaVentaDialog(ctk.CTkToplevel):
             product = self._controlador.producto_por_id(product_id)
             if product is None:
                 continue
-            detalle: DetalleVentaDemo = (
+            detalle: DetalleVenta = (
                 product[0],
                 product[1],
                 product[2],
@@ -691,8 +691,8 @@ class DetalleVentaDialog(ctk.CTkToplevel):
     def __init__(
         self,
         master: Misc,
-        venta: FilaVentaDemo,
-        controlador: ControladorVentasDemo,
+        venta: FilaVenta,
+        controlador: ControladorVentas,
     ) -> None:
         super().__init__(master)
         self.title("Detalle de venta")
@@ -706,7 +706,7 @@ class DetalleVentaDialog(ctk.CTkToplevel):
         card.pack(fill="both", expand=True, padx=22, pady=22)
         ctk.CTkLabel(
             card,
-            text="Detalle de venta de demostración",
+            text="Detalle de venta",
             anchor="w",
             font=ctk.CTkFont(size=22, weight="bold"),
             text_color=AZUL_OSCURO,
@@ -743,7 +743,7 @@ class DetalleVentaDialog(ctk.CTkToplevel):
         ).pack(fill="x", padx=24, pady=(14, 8))
         ctk.CTkLabel(
             card,
-            text="Los datos de demostración no se guardan en archivos.",
+            text="Venta persistida en recursos/ventas.txt.",
             anchor="w",
             font=ctk.CTkFont(size=11),
             text_color=TEXTO_SECUNDARIO,

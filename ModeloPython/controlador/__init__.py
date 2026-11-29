@@ -1,21 +1,21 @@
-"""Coordinación de casos de uso y validaciones del sistema."""
+"""Coordinación de casos de uso y validaciones del sistema TiendaMass."""
 
+from controlador.clientes import ControladorClientes
 from controlador.dashboard import ControladorDashboard
-from controlador.clientes_demo import ControladorClientesDemo
-from controlador.historial_demo import ControladorHistorialDemo
+from controlador.historial import ControladorHistorial
 from controlador.login import ControladorLogin
-from controlador.pedidos_demo import ControladorPedidosDemo
-from controlador.productos_demo import ControladorProductosDemo
-from controlador.reportes_demo import ControladorReportesDemo
-from controlador.ventas_demo import ControladorVentasDemo
+from controlador.pedidos import ControladorPedidos
+from controlador.productos import ControladorProductos
+from controlador.reportes import ControladorReportes
+from controlador.ventas import ControladorVentas
 
 __all__ = [
-    "ControladorClientesDemo",
+    "ControladorClientes",
     "ControladorDashboard",
-    "ControladorHistorialDemo",
+    "ControladorHistorial",
     "ControladorLogin",
-    "ControladorPedidosDemo",
-    "ControladorProductosDemo",
-    "ControladorReportesDemo",
-    "ControladorVentasDemo",
+    "ControladorPedidos",
+    "ControladorProductos",
+    "ControladorReportes",
+    "ControladorVentas",
 ]

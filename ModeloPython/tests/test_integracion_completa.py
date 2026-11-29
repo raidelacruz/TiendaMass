@@ -1,4 +1,4 @@
-"""Pruebas de integración completa: Gia (UI) + Ale (Entidades/Listas) + Rai (Backend/Algoritmos)."""
+"""Pruebas completas del sistema integrado: Gia (UI/Login/Dashboard) + Ale (Entidades/Listas) + Rai (Backend/Algoritmos)."""
 
 from decimal import Decimal
 from pathlib import Path
@@ -8,9 +8,10 @@ import unittest
 from algoritmos.busqueda import Busqueda
 from algoritmos.ordenamiento import Ordenamiento
 from controlador.clientes import ControladorClientes
+from controlador.dashboard import ControladorDashboard
 from controlador.historial import ControladorHistorial
 from controlador.login import ControladorLogin
-from controlador.pedidos import ControladorPedidos
+from controlador.pedidos import ESTADO_PENDIENTE, ControladorPedidos
 from controlador.productos import ControladorProductos
 from controlador.reportes import ControladorReportes
 from controlador.ventas import ControladorVentas
@@ -29,11 +30,42 @@ class TestIntegracionEquipo(unittest.TestCase):
         self.assertFalse(lc.agregar_cliente(Cliente("C001", "Duplicado", "X", "Y")))
         self.assertEqual(lc.contar_clientes(), 1)
         self.assertTrue(lc.eliminar_cliente_por_id("C001"))
+        self.assertEqual(lc.contar_clientes(), 0)
 
         lp = ListaProductosEnlazada()
         lp.agregar_producto(Producto("P001", "Arroz", 4.5, "Abarrotes", 10))
         self.assertIsNotNone(lp.buscar_producto_por_id("P001"))
         self.assertEqual(lp.contar_productos(), 1)
+        self.assertTrue(lp.eliminar_producto_por_id("P001"))
+
+    def test_dashboard_y_login(self) -> None:
+        dash = ControladorDashboard()
+        self.assertEqual(dash.seccion_actual.clave, "inicio")
+        self.assertEqual(len(dash.secciones), 7)
+        dash.seleccionar("ventas")
+        self.assertEqual(dash.seccion_actual.clave, "ventas")
+        with self.assertRaises(ValueError):
+            dash.seleccionar("inexistente")
+        dash.reiniciar()
+        self.assertEqual(dash.seccion_actual.clave, "inicio")
+
+        ctrl_login = ControladorLogin()
+        for user in ("admin", "rai", "gia", "alessandra", "enrique", "andre"):
+            self.assertTrue(ctrl_login.autenticar(user, "1234"))
+        self.assertFalse(ctrl_login.autenticar("admin", "incorrecta"))
+        self.assertFalse(ctrl_login.autenticar("", ""))
+
+    def test_validaciones_formularios_reales(self) -> None:
+        self.assertIsNotNone(ControladorClientes.validar_formulario(("123", "Ana", "López", "", "")))
+        self.assertIsNone(ControladorClientes.validar_formulario(("12345678", "Ana", "López", "999111222", "ana@utp.edu.pe")))
+
+        self.assertIsNotNone(ControladorProductos.validar_formulario(("Arroz", "-5", "Abarrotes", "10")))
+        self.assertIsNotNone(ControladorProductos.validar_formulario(("Arroz", "4.50", "Abarrotes", "-1")))
+        self.assertIsNone(ControladorProductos.validar_formulario(("Arroz", "4.50", "Abarrotes", "10")))
+
+        self.assertIsNotNone(ControladorPedidos.validar_formulario(("0", "1", "2")))
+        self.assertIsNone(ControladorPedidos.validar_formulario(("1", "2", "3")))
+        self.assertEqual(ESTADO_PENDIENTE, "Pendiente")
 
     def test_flujo_completo_persistencia_y_algoritmos(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -58,16 +90,16 @@ class TestIntegracionEquipo(unittest.TestCase):
             c_prod = ControladorProductos(p_prod)
             self.assertEqual(len(c_prod.buscar(categoria="lacteos")), 1)
             self.assertIsNone(c_prod.agregar_producto(("Yogur Natural", "5.50", "lacteos", "25")))
-            # Debe mantenerse dentro de 'Lácteos' sin duplicar categoría
             self.assertEqual(len(c_prod.categorias), 2)
+            self.assertIsNone(c_prod.ajustar_stock("1", 5, aumentar=True))
+            self.assertEqual(c_prod.arbol.buscar_producto_por_id_global(1).stock, 45)  # type: ignore[union-attr]
+            self.assertIsNotNone(c_prod.ajustar_stock("1", 500, aumentar=False))
 
-            # Algoritmos de búsqueda y ordenamiento
             todos = c_prod.arbol.obtener_todos_in_orden()
             Ordenamiento.quicksort_por_id(todos)
             self.assertIsNotNone(Busqueda.busqueda_binaria(todos, 21))
             self.assertIsNotNone(Busqueda.busqueda_secuencial(todos, "aceite"))
 
-            # Pedidos FIFO con persistencia
             c_ped = ControladorPedidos(c_cli, c_prod, p_ped)
             self.assertIsNone(c_ped.agregar_pedido(("1", "21", "4")))
             self.assertEqual(len(ControladorPedidos(c_cli, c_prod, p_ped).filas), 1)
@@ -75,10 +107,9 @@ class TestIntegracionEquipo(unittest.TestCase):
             self.assertIsNotNone(atendido)
             self.assertEqual(len(ControladorPedidos(c_cli, c_prod, p_ped).filas), 0)
 
-            # Ventas reales + descuento de stock + historial + reportes
             c_ven = ControladorVentas(c_cli, c_prod, p_ven)
             c_ven.registrar_venta("Juan Pérez Ramírez", (("1", 2), ("21", 4)))
-            self.assertEqual(c_prod.arbol.buscar_producto_por_id_global(1).stock, 38)  # type: ignore[union-attr]
+            self.assertEqual(c_prod.arbol.buscar_producto_por_id_global(1).stock, 43)  # type: ignore[union-attr]
             self.assertEqual(len(ControladorVentas(c_cli, c_prod, p_ven).ventas), 1)
 
             c_hist = ControladorHistorial(c_ven)
@@ -88,11 +119,7 @@ class TestIntegracionEquipo(unittest.TestCase):
             self.assertEqual(c_rep.total_ventas(), 1)
             self.assertEqual(c_rep.ingresos_totales(), Decimal("49.00"))
             self.assertEqual(c_rep.cantidad_productos_vendidos(), 6)
-
-    def test_login_equipo_completo(self) -> None:
-        ctrl = ControladorLogin()
-        for user in ("admin", "rai", "gia", "alessandra", "enrique", "andre"):
-            self.assertTrue(ctrl.autenticar(user, "1234"))
+            self.assertEqual(c_rep.productos_mas_vendidos()[0][0], "Leche")
 
 
 if __name__ == "__main__":

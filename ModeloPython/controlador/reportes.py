@@ -12,8 +12,8 @@ ResumenFecha = tuple[str, int, int, Decimal]
 class ControladorReportes:
     """Calcula estadísticas reales a partir del historial persistido de ventas."""
 
-    def __init__(self, controlador_ventas: ControladorVentas) -> None:
-        self._controlador_ventas = controlador_ventas
+    def __init__(self, controlador_ventas: ControladorVentas | None = None) -> None:
+        self._controlador_ventas = controlador_ventas or ControladorVentas()
 
     def filtrar_por_fecha(self, fecha: str = "") -> tuple[FilaVenta, ...]:
         fecha = fecha.strip()
