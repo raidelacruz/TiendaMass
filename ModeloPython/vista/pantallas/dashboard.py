@@ -5,13 +5,13 @@ from collections.abc import Callable
 import customtkinter as ctk
 from PIL import Image
 
-from controlador.clientes_demo import ControladorClientesDemo
+from controlador.clientes import ControladorClientes
 from controlador.dashboard import ControladorDashboard, SeccionDashboard
-from controlador.historial_demo import ControladorHistorialDemo
-from controlador.pedidos_demo import ControladorPedidosDemo
-from controlador.productos_demo import ControladorProductosDemo
-from controlador.reportes_demo import ControladorReportesDemo
-from controlador.ventas_demo import ControladorVentasDemo
+from controlador.historial import ControladorHistorial
+from controlador.pedidos import ControladorPedidos
+from controlador.productos import ControladorProductos
+from controlador.reportes import ControladorReportes
+from controlador.ventas import ControladorVentas
 from util.rutas import ruta_recurso
 from vista.pantallas.clientes import ClientesScreen
 from vista.pantallas.historial import HistorialScreen
@@ -44,11 +44,20 @@ class DashboardScreen(ctk.CTkFrame):
         self._usuario = usuario
         self._controlador = controlador
         self._on_logout = on_logout
-        self._controlador_ventas = ControladorVentasDemo()
-        self._controlador_historial = ControladorHistorialDemo(
+        self._controlador_clientes = ControladorClientes()
+        self._controlador_productos = ControladorProductos()
+        self._controlador_pedidos = ControladorPedidos(
+            self._controlador_clientes,
+            self._controlador_productos,
+        )
+        self._controlador_ventas = ControladorVentas(
+            self._controlador_clientes,
+            self._controlador_productos,
+        )
+        self._controlador_historial = ControladorHistorial(
             self._controlador_ventas
         )
-        self._controlador_reportes = ControladorReportesDemo(
+        self._controlador_reportes = ControladorReportes(
             self._controlador_ventas
         )
         self._nav_buttons: dict[str, ctk.CTkButton] = {}
@@ -218,17 +227,17 @@ class DashboardScreen(ctk.CTkFrame):
         elif section.clave == "clientes":
             ClientesScreen(
                 self._page,
-                controlador=ControladorClientesDemo(),
+                controlador=self._controlador_clientes,
             ).grid(row=0, column=0, columnspan=3, sticky="nsew")
         elif section.clave == "productos":
             ProductosScreen(
                 self._page,
-                controlador=ControladorProductosDemo(),
+                controlador=self._controlador_productos,
             ).grid(row=0, column=0, columnspan=3, sticky="nsew")
         elif section.clave == "pedidos":
             PedidosScreen(
                 self._page,
-                controlador=ControladorPedidosDemo(),
+                controlador=self._controlador_pedidos,
             ).grid(row=0, column=0, columnspan=3, sticky="nsew")
         elif section.clave == "ventas":
             VentasScreen(

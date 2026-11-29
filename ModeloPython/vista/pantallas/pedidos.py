@@ -349,7 +349,18 @@ class PedidosScreen(ctk.CTkFrame):
 
     def _nuevo_pedido(self) -> None:
         if not self._dialogo_abierto():
-            self._active_dialog = PedidoFormDialog(self)
+            self._active_dialog = PedidoFormDialog(
+                self,
+                controlador=self._controlador,
+                on_saved=self._al_guardar_pedido,
+            )
+
+    def _al_guardar_pedido(self) -> None:
+        self._limpiar_filtros()
+        self._status.configure(
+            text="Pedido encolado correctamente y guardado en pedidos.txt.",
+            text_color="#18794E",
+        )
 
     def _ver_detalles(self) -> None:
         if self._dialogo_abierto():
@@ -374,11 +385,8 @@ class PedidosScreen(ctk.CTkFrame):
             return
         self._limpiar_filtros()
         self._status.configure(
-            text=(
-                f"{fila[0]} atendido en orden FIFO dentro de la demostración. "
-                "Se retiró de la lista temporal; no se guardó ni pasó al historial."
-            ),
-            text_color=AZUL_OSCURO,
+            text=f"{fila[0]} atendido en orden FIFO y actualizado en pedidos.txt.",
+            text_color="#18794E",
         )
         self._active_dialog = PedidoDetailsDialog(
             self,
@@ -389,11 +397,16 @@ class PedidosScreen(ctk.CTkFrame):
 
 
 class PedidoFormDialog(ctk.CTkToplevel):
-    """Formulario de pedido para validar entradas, sin crear ni guardar pedidos."""
+    """Formulario para encolar un nuevo pedido real en ColaPedidos."""
 
     CAMPOS = ("ID del cliente", "ID del producto", "Cantidad")
 
-    def __init__(self, master: Misc) -> None:
+    def __init__(
+        self,
+        master: Misc,
+        controlador: object | None = None,
+        on_saved: object | None = None,
+    ) -> None:
         super().__init__(master)
         self.title("Nuevo pedido")
         self.geometry("460x440")
@@ -401,6 +414,8 @@ class PedidoFormDialog(ctk.CTkToplevel):
         self.configure(fg_color=FONDO)
         self.transient(master.winfo_toplevel())
         self.grab_set()
+        self._controlador = controlador
+        self._on_saved = on_saved
         self._fields: dict[str, ctk.CTkEntry] = {}
         self._crear_formulario()
 
@@ -416,10 +431,7 @@ class PedidoFormDialog(ctk.CTkToplevel):
         ).pack(fill="x", padx=24, pady=(22, 4))
         ctk.CTkLabel(
             card,
-            text=(
-                "Ingresa los IDs y la cantidad. La existencia de los registros "
-                "requiere conectar los modelos reales."
-            ),
+            text="Ingresa los IDs de cliente y producto y la cantidad. Se guarda en pedidos.txt.",
             anchor="w",
             justify="left",
             wraplength=360,
@@ -453,7 +465,7 @@ class PedidoFormDialog(ctk.CTkToplevel):
         buttons.pack(fill="x", padx=24, pady=(8, 18))
         ctk.CTkButton(
             buttons,
-            text="Validar datos",
+            text="Guardar pedido",
             height=40,
             fg_color=AZUL,
             hover_color="#0052A3",
@@ -471,14 +483,20 @@ class PedidoFormDialog(ctk.CTkToplevel):
 
     def _validar(self) -> None:
         valores = tuple(self._fields[label].get() for label in self.CAMPOS)
+        if self._controlador is not None and hasattr(self._controlador, "agregar_pedido"):
+            error = self._controlador.agregar_pedido(valores)  # type: ignore[attr-defined]
+            if error:
+                self._message.configure(text=error, text_color="#A12B2B")
+                return
+            if callable(self._on_saved):
+                self._on_saved()
+            self.destroy()
+            return
         error = ControladorPedidosDemo.validar_formulario(valores)
         if error:
             self._message.configure(text=error, text_color="#A12B2B")
             return
-        self._message.configure(
-            text="Formato válido. El pedido no se crea ni se guarda en esta etapa.",
-            text_color="#18794E",
-        )
+        self._message.configure(text="Formato válido.", text_color="#18794E")
 
 
 class PedidoDetailsDialog(ctk.CTkToplevel):

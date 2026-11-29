@@ -1,6 +1,8 @@
 admin,1234
 enrique,1234
-karen,1234  
+karen,1234
 angie,1234
 alessandra,1234
-
+rai,1234
+andre,1234
+gia,1234

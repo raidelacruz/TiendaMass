@@ -359,7 +359,13 @@ class ProductosScreen(ctk.CTkFrame):
 
     def _nuevo_producto(self) -> None:
         if not self._dialogo_abierto():
-            self._active_dialog = ProductoFormDialog(self, titulo="Nuevo producto")
+            self._active_dialog = ProductoFormDialog(
+                self,
+                titulo="Nuevo producto",
+                categorias=self._controlador.categorias,
+                controlador=self._controlador,
+                on_saved=self._al_guardar_producto,
+            )
 
     def _editar_producto(self) -> None:
         if self._dialogo_abierto():
@@ -371,7 +377,16 @@ class ProductosScreen(ctk.CTkFrame):
                 titulo="Editar producto",
                 fila=fila,
                 categorias=self._controlador.categorias,
+                controlador=self._controlador,
+                on_saved=self._al_guardar_producto,
             )
+
+    def _al_guardar_producto(self, mensaje: str) -> None:
+        self._category_filter.configure(
+            values=(TODAS_LAS_CATEGORIAS, *self._controlador.categorias)
+        )
+        self._filtrar()
+        self._status.configure(text=mensaje, text_color="#18794E")
 
     def _ver_detalles(self) -> None:
         if self._dialogo_abierto():
@@ -381,9 +396,27 @@ class ProductosScreen(ctk.CTkFrame):
             self._active_dialog = ProductoDetailsDialog(self, fila)
 
     def _eliminar_producto(self) -> None:
-        if self._fila_seleccionada() is not None:
+        fila = self._fila_seleccionada()
+        if fila is None:
+            return
+        if hasattr(self._controlador, "eliminar_producto"):
+            if self._controlador.eliminar_producto(fila[0]):
+                self._category_filter.configure(
+                    values=(TODAS_LAS_CATEGORIAS, *self._controlador.categorias)
+                )
+                self._filtrar()
+                self._status.configure(
+                    text=f"Producto '{fila[1]}' eliminado y guardado en productos.txt.",
+                    text_color="#18794E",
+                )
+            else:
+                self._status.configure(
+                    text="No se encontró el producto seleccionado.",
+                    text_color="#A12B2B",
+                )
+        else:
             self._status.configure(
-                text="La eliminación no está habilitada hasta conectar el controlador y modelo reales.",
+                text="La eliminación requiere el controlador real.",
                 text_color=AZUL_OSCURO,
             )
 
@@ -417,13 +450,13 @@ class ProductosScreen(ctk.CTkFrame):
         )
         self._tree.selection_set(product_id)
         self._status.configure(
-            text="Stock de demostración actualizado en memoria; no se guardó en archivos.",
-            text_color=AZUL_OSCURO,
+            text="Stock actualizado y guardado en productos.txt.",
+            text_color="#18794E",
         )
 
 
 class ProductoFormDialog(ctk.CTkToplevel):
-    """Formulario de captura con validación y sin guardado."""
+    """Formulario de captura y guardado real de productos."""
 
     CAMPOS = ("Nombre", "Precio", "Categoría", "Stock")
 
@@ -434,6 +467,8 @@ class ProductoFormDialog(ctk.CTkToplevel):
         *,
         fila: FilaProductoDemo | None = None,
         categorias: tuple[str, ...] = CATEGORIAS_DEMO,
+        controlador: object | None = None,
+        on_saved: object | None = None,
     ) -> None:
         super().__init__(master)
         self.title(titulo)
@@ -442,6 +477,9 @@ class ProductoFormDialog(ctk.CTkToplevel):
         self.configure(fg_color=FONDO)
         self.transient(master.winfo_toplevel())
         self.grab_set()
+        self._fila_original = fila
+        self._controlador = controlador
+        self._on_saved = on_saved
         self._fields: dict[str, ctk.CTkEntry | ctk.CTkComboBox] = {}
         self._crear_formulario(fila, categorias)
 
@@ -461,7 +499,7 @@ class ProductoFormDialog(ctk.CTkToplevel):
         ).pack(fill="x", padx=24, pady=(22, 4))
         ctk.CTkLabel(
             card,
-            text="Completa los datos. El formulario no guarda cambios.",
+            text="Completa los datos del producto. Los cambios se guardan en productos.txt.",
             anchor="w",
             font=ctk.CTkFont(size=12),
             text_color=TEXTO_SECUNDARIO,
@@ -486,7 +524,7 @@ class ProductoFormDialog(ctk.CTkToplevel):
                     values=categorias,
                     height=40,
                     corner_radius=9,
-                    state="readonly",
+                    state="normal",
                 )
                 if value:
                     field.set(value)
@@ -510,7 +548,7 @@ class ProductoFormDialog(ctk.CTkToplevel):
         buttons.pack(fill="x", padx=24, pady=(8, 18))
         ctk.CTkButton(
             buttons,
-            text="Validar datos",
+            text="Guardar producto",
             height=40,
             fg_color=AZUL,
             hover_color="#0052A3",
@@ -528,14 +566,25 @@ class ProductoFormDialog(ctk.CTkToplevel):
 
     def _validar(self) -> None:
         values = tuple(self._fields[label].get() for label in self.CAMPOS)
+        if self._controlador is not None and hasattr(self._controlador, "agregar_producto"):
+            if self._fila_original is None:
+                error = self._controlador.agregar_producto(values)  # type: ignore[attr-defined]
+                msg = "Producto agregado y guardado en productos.txt."
+            else:
+                error = self._controlador.editar_producto(self._fila_original[0], values)  # type: ignore[attr-defined]
+                msg = "Producto actualizado y guardado en productos.txt."
+            if error:
+                self._message.configure(text=error, text_color="#A12B2B")
+                return
+            if callable(self._on_saved):
+                self._on_saved(msg)
+            self.destroy()
+            return
         error = ControladorProductosDemo.validar_formulario(values)
         if error:
             self._message.configure(text=error, text_color="#A12B2B")
             return
-        self._message.configure(
-            text="Datos válidos. El guardado aún no está habilitado.",
-            text_color="#18794E",
-        )
+        self._message.configure(text="Datos válidos.", text_color="#18794E")
 
 
 class ProductoDetailsDialog(ctk.CTkToplevel):

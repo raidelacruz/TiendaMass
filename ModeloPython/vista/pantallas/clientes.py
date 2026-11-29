@@ -333,7 +333,12 @@ class ClientesScreen(ctk.CTkFrame):
     def _nuevo_cliente(self) -> None:
         if self._enfocar_dialogo_existente():
             return
-        self._active_dialog = ClienteFormDialog(self, titulo="Nuevo cliente")
+        self._active_dialog = ClienteFormDialog(
+            self,
+            titulo="Nuevo cliente",
+            controlador=self._controlador,
+            on_saved=self._al_guardar_cliente,
+        )
 
     def _editar_cliente(self) -> None:
         if self._enfocar_dialogo_existente():
@@ -344,7 +349,13 @@ class ClientesScreen(ctk.CTkFrame):
                 self,
                 titulo="Editar cliente",
                 fila=fila,
+                controlador=self._controlador,
+                on_saved=self._al_guardar_cliente,
             )
+
+    def _al_guardar_cliente(self, mensaje: str) -> None:
+        self._mostrar_filas(self._controlador.buscar(self._search_entry.get()))
+        self._status.configure(text=mensaje, text_color="#18794E")
 
     def _ver_detalles(self) -> None:
         if self._enfocar_dialogo_existente():
@@ -361,15 +372,30 @@ class ClientesScreen(ctk.CTkFrame):
         return False
 
     def _eliminar_cliente(self) -> None:
-        if self._fila_seleccionada() is not None:
+        fila = self._fila_seleccionada()
+        if fila is None:
+            return
+        if hasattr(self._controlador, "eliminar_cliente"):
+            if self._controlador.eliminar_cliente(fila[0]):
+                self._mostrar_filas(self._controlador.buscar(self._search_entry.get()))
+                self._status.configure(
+                    text=f"Cliente '{fila[2]} {fila[3]}' eliminado y guardado en clientes.txt.",
+                    text_color="#18794E",
+                )
+            else:
+                self._status.configure(
+                    text="No se encontró el cliente seleccionado.",
+                    text_color="#A12B2B",
+                )
+        else:
             self._status.configure(
-                text="La eliminación se habilitará al conectar el controlador y modelo reales.",
+                text="La eliminación requiere el controlador real.",
                 text_color=AZUL_OSCURO,
             )
 
 
 class ClienteFormDialog(ctk.CTkToplevel):
-    """Formulario de captura con validación, sin acción de guardado."""
+    """Formulario de captura y guardado real de clientes."""
 
     CAMPOS = ("DNI", "Nombres", "Apellidos", "Teléfono", "Correo")
 
@@ -378,6 +404,8 @@ class ClienteFormDialog(ctk.CTkToplevel):
         master: Misc,
         titulo: str,
         fila: FilaClienteDemo | None = None,
+        controlador: object | None = None,
+        on_saved: object | None = None,
     ) -> None:
         super().__init__(master)
         self.title(titulo)
@@ -386,6 +414,9 @@ class ClienteFormDialog(ctk.CTkToplevel):
         self.configure(fg_color=FONDO)
         self.transient(master.winfo_toplevel())
         self.grab_set()
+        self._fila_original = fila
+        self._controlador = controlador
+        self._on_saved = on_saved
         self._campos: dict[str, ctk.CTkEntry] = {}
         self._crear_formulario(fila)
 
@@ -401,7 +432,7 @@ class ClienteFormDialog(ctk.CTkToplevel):
         ).pack(fill="x", padx=24, pady=(24, 4))
         ctk.CTkLabel(
             card,
-            text="Completa los datos. El formulario no guarda cambios.",
+            text="Completa los datos del cliente. Los cambios se guardan en clientes.txt.",
             anchor="w",
             font=ctk.CTkFont(size=12),
             text_color=TEXTO_SECUNDARIO,
@@ -423,7 +454,7 @@ class ClienteFormDialog(ctk.CTkToplevel):
                 border_color="#CBD5E1",
             )
             entry.pack(fill="x", padx=24)
-            entry.insert(0, value)
+            entry.insert(0, "" if value == "-" else value)
             self._campos[label] = entry
 
         self._message = ctk.CTkLabel(
@@ -441,7 +472,7 @@ class ClienteFormDialog(ctk.CTkToplevel):
         buttons.pack(fill="x", padx=24, pady=(8, 22))
         ctk.CTkButton(
             buttons,
-            text="Validar datos",
+            text="Guardar cliente",
             height=40,
             fg_color=AZUL,
             hover_color="#0052A3",
@@ -459,14 +490,25 @@ class ClienteFormDialog(ctk.CTkToplevel):
 
     def _validar(self) -> None:
         values = tuple(entry.get() for entry in self._campos.values())
+        if self._controlador is not None and hasattr(self._controlador, "agregar_cliente"):
+            if self._fila_original is None:
+                error = self._controlador.agregar_cliente(values)  # type: ignore[attr-defined]
+                msg = "Cliente registrado y guardado en clientes.txt."
+            else:
+                error = self._controlador.editar_cliente(self._fila_original[0], values)  # type: ignore[attr-defined]
+                msg = "Cliente actualizado y guardado en clientes.txt."
+            if error:
+                self._message.configure(text=error, text_color="#A12B2B")
+                return
+            if callable(self._on_saved):
+                self._on_saved(msg)
+            self.destroy()
+            return
         error = ControladorClientesDemo.validar_formulario(values)
         if error:
             self._message.configure(text=error, text_color="#A12B2B")
             return
-        self._message.configure(
-            text="Datos válidos. El guardado aún no está habilitado.",
-            text_color="#18794E",
-        )
+        self._message.configure(text="Datos válidos.", text_color="#18794E")
 
 
 class ClienteDetailsDialog(ctk.CTkToplevel):
