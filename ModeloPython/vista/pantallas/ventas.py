@@ -105,13 +105,13 @@ class VentasScreen(ctk.CTkFrame):
             command=self._limpiar_busqueda,
         ).grid(row=0, column=1, padx=(0, 16), pady=(14, 8))
 
-        badge = ctk.CTkFrame(search_card, fg_color="#FFF4C2", corner_radius=7)
+        badge = ctk.CTkFrame(search_card, fg_color="#E8F5E9", corner_radius=7)
         badge.grid(row=1, column=0, columnspan=2, sticky="w", padx=16, pady=(0, 14))
         ctk.CTkLabel(
             badge,
-            text="DATOS DE DEMOSTRACIÓN · Se conservan solo en memoria",
+            text="PUNTO DE VENTA ACTIVO · Descuenta stock y guarda en recursos/ventas.txt",
             font=ctk.CTkFont(size=11, weight="bold"),
-            text_color="#765A00",
+            text_color="#18794E",
         ).pack(padx=10, pady=6)
 
     def _crear_tabla(self) -> None:
@@ -128,7 +128,7 @@ class VentasScreen(ctk.CTkFrame):
 
         ctk.CTkLabel(
             table_card,
-            text="Ventas de demostración",
+            text="Ventas registradas",
             anchor="w",
             font=ctk.CTkFont(size=16, weight="bold"),
             text_color=AZUL_OSCURO,
@@ -288,7 +288,7 @@ class VentasScreen(ctk.CTkFrame):
         seleccion = self._tree.selection()
         if not seleccion:
             self._status.configure(
-                text="Selecciona una venta de demostración para continuar.",
+                text="Selecciona una venta de la lista para continuar.",
                 text_color="#A12B2B",
             )
             return None

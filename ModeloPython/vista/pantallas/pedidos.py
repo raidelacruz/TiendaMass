@@ -121,16 +121,13 @@ class PedidosScreen(ctk.CTkFrame):
             command=self._limpiar_filtros,
         ).grid(row=0, column=2, padx=(8, 16), pady=(14, 8))
 
-        badge = ctk.CTkFrame(filter_card, fg_color="#FFF4C2", corner_radius=7)
+        badge = ctk.CTkFrame(filter_card, fg_color="#E8F5E9", corner_radius=7)
         badge.grid(row=1, column=0, columnspan=3, sticky="w", padx=16, pady=(0, 14))
         ctk.CTkLabel(
             badge,
-            text=(
-                "DATOS DE DEMOSTRACIÓN · Solo pedidos pendientes; "
-                "atenderlos no modifica archivos"
-            ),
+            text="COLA FIFO DE PEDIDOS · Sincronizado con recursos/pedidos.txt",
             font=ctk.CTkFont(size=11, weight="bold"),
-            text_color="#765A00",
+            text_color="#18794E",
         ).pack(padx=10, pady=6)
 
     def _crear_tabla(self) -> None:
@@ -326,7 +323,7 @@ class PedidosScreen(ctk.CTkFrame):
         selection = self._tree.selection()
         if not selection:
             self._status.configure(
-                text="Selecciona un pedido de demostración para continuar.",
+                text="Selecciona un pedido de la lista para continuar.",
                 text_color="#A12B2B",
             )
             return None

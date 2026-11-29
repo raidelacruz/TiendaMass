@@ -120,13 +120,13 @@ class HistorialScreen(ctk.CTkFrame):
             command=self._limpiar_filtros,
         ).grid(row=0, column=2, padx=(8, 16), pady=(14, 8))
 
-        badge = ctk.CTkFrame(filter_card, fg_color="#FFF4C2", corner_radius=7)
+        badge = ctk.CTkFrame(filter_card, fg_color="#E8F5E9", corner_radius=7)
         badge.grid(row=1, column=0, columnspan=3, sticky="w", padx=16, pady=(0, 14))
         ctk.CTkLabel(
             badge,
-            text="DATOS DE DEMOSTRACIÓN · Se conservan solo en memoria",
+            text="PILA DE VENTAS (LIFO) · Historial persistido en recursos/ventas.txt",
             font=ctk.CTkFont(size=11, weight="bold"),
-            text_color="#765A00",
+            text_color="#18794E",
         ).pack(padx=10, pady=6)
 
     def _crear_tabla(self) -> None:
@@ -296,7 +296,7 @@ class HistorialScreen(ctk.CTkFrame):
         seleccion = self._tree.selection()
         if not seleccion:
             self._status.configure(
-                text="Selecciona una venta de demostración para consultar el detalle.",
+                text="Selecciona una venta del historial para consultar el detalle.",
                 text_color="#A12B2B",
             )
             return

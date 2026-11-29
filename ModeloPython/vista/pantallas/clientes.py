@@ -110,7 +110,7 @@ class ClientesScreen(ctk.CTkFrame):
 
         demo_badge = ctk.CTkFrame(
             search_card,
-            fg_color="#FFF4C2",
+            fg_color="#E8F5E9",
             corner_radius=7,
         )
         demo_badge.grid(
@@ -123,9 +123,9 @@ class ClientesScreen(ctk.CTkFrame):
         )
         ctk.CTkLabel(
             demo_badge,
-            text="DATOS DE DEMOSTRACIÓN · No son personas reales y no se guardan",
+            text="DATOS REALES · Sincronizado con recursos/clientes.txt (UTF-8)",
             font=ctk.CTkFont(size=11, weight="bold"),
-            text_color="#765A00",
+            text_color="#18794E",
         ).pack(padx=10, pady=6)
 
     def _crear_tabla(self) -> None:
@@ -310,7 +310,7 @@ class ClientesScreen(ctk.CTkFrame):
         seleccion = self._tree.selection()
         if not seleccion:
             self._status.configure(
-                text="Selecciona un cliente de demostración para continuar.",
+                text="Selecciona un cliente de la lista para continuar.",
                 text_color="#A12B2B",
             )
             return None

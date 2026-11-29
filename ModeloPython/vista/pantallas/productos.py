@@ -99,7 +99,7 @@ class ProductosScreen(ctk.CTkFrame):
 
         self._category_filter = ctk.CTkComboBox(
             filter_card,
-            values=(TODAS_LAS_CATEGORIAS, *CATEGORIAS_DEMO),
+            values=(TODAS_LAS_CATEGORIAS, *self._controlador.categorias),
             width=220,
             height=42,
             corner_radius=9,
@@ -126,13 +126,13 @@ class ProductosScreen(ctk.CTkFrame):
             command=self._limpiar_filtros,
         ).grid(row=0, column=2, padx=(8, 16), pady=(14, 8))
 
-        badge = ctk.CTkFrame(filter_card, fg_color="#FFF4C2", corner_radius=7)
+        badge = ctk.CTkFrame(filter_card, fg_color="#E8F5E9", corner_radius=7)
         badge.grid(row=1, column=0, columnspan=3, sticky="w", padx=16, pady=(0, 14))
         ctk.CTkLabel(
             badge,
-            text="DATOS DE DEMOSTRACIÓN · Los cambios de stock son temporales y no se guardan",
+            text="ÁRBOL BINARIO DE CATEGORÍAS · Guardado automático en recursos/productos.txt",
             font=ctk.CTkFont(size=11, weight="bold"),
-            text_color="#765A00",
+            text_color="#18794E",
         ).pack(padx=10, pady=6)
 
     def _crear_tabla(self) -> None:
@@ -149,7 +149,7 @@ class ProductosScreen(ctk.CTkFrame):
 
         ctk.CTkLabel(
             table_card,
-            text="Catálogo de demostración",
+            text="Catálogo de productos",
             anchor="w",
             font=ctk.CTkFont(size=16, weight="bold"),
             text_color=AZUL_OSCURO,
@@ -336,7 +336,7 @@ class ProductosScreen(ctk.CTkFrame):
         selection = self._tree.selection()
         if not selection:
             self._status.configure(
-                text="Selecciona un producto de demostración para continuar.",
+                text="Selecciona un producto de la lista para continuar.",
                 text_color="#A12B2B",
             )
             return None
